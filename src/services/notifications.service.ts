@@ -1,19 +1,25 @@
 import { ESettingsServiceNames } from "../consts/settings_enum";
 import { AppDataSource } from "../database/data-source";
 import { Notifications } from "../entity/notifications.entity";
+import { NotificationsAndroid } from "../entity/notificationsAndroid.entity";
+import { NotificationsHarmony } from "../entity/notificationsHarmony.entity";
 import { Settings } from "../entity/settings.entity";
+import { EPlatform } from "../consts/platform_enum";
 
 const notificationsRepository = AppDataSource.getRepository(Notifications);
+const notificationsAndroidRepository = AppDataSource.getRepository(NotificationsAndroid);
+const notificationsHarmonyRepository = AppDataSource.getRepository(NotificationsHarmony);
 
 const getAllSettings = AppDataSource.getRepository(Settings);
 
-interface INotificationsCreate
-  extends Omit<Notifications, "id" | "createAt" | "isExecuted" | "user"> {}
+interface INotificationsCreate extends Omit<Notifications, "id" | "createAt" | "isExecuted" | "user"> {}
 
-export const createNotification = async (request: INotificationsCreate) => {
+export const createNotification = async ({ request, platform }: { request: INotificationsCreate; platform: string | undefined }) => {
   const { body, key, title, token, propertyId, userId } = request;
 
-  const presentNofitication = await notificationsRepository.find({
+  const actualRepository = platform === "harmony" ? notificationsHarmonyRepository : notificationsAndroidRepository;
+
+  const presentNofitication = await actualRepository.find({
     where: {
       key,
       isExecuted: false,
@@ -26,7 +32,7 @@ export const createNotification = async (request: INotificationsCreate) => {
   const today = new Date();
   today.setHours(0, 0, 0, 0); // Обнуляем часы, минуты, секунды, миллисекунды
 
-  const newNotification = notificationsRepository.create({
+  const newNotification = actualRepository.create({
     body,
     key,
     title,
@@ -36,14 +42,16 @@ export const createNotification = async (request: INotificationsCreate) => {
     isExecuted: false,
     createAt: today.toString(),
   });
-  await notificationsRepository.save(newNotification);
+  await actualRepository.save(newNotification);
   return { success: true };
 };
 
-export const getActualNotifications = async () => {
+export const getActualNotifications = async (platform: EPlatform) => {
   // TODO сначала получаем значение тогла нотификейшн труе
 
-  const actualNotifications = await notificationsRepository.find({
+  const actualRepository = platform === EPlatform.HARMONY ? notificationsHarmonyRepository : notificationsAndroidRepository;
+
+  const actualNotifications = await actualRepository.find({
     where: { isExecuted: false },
   });
 
@@ -53,9 +61,7 @@ export const getActualNotifications = async () => {
 
   const userIds = permittedNotificationsUsers.map((user) => user.id);
 
-  const filteredNofiticationsToSend = actualNotifications.filter(
-    (notification) => !userIds?.includes(notification.userId)
-  );
+  const filteredNofiticationsToSend = actualNotifications.filter((notification) => !userIds?.includes(notification.userId));
 
   return filteredNofiticationsToSend;
 };

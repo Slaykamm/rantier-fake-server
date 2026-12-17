@@ -11,6 +11,8 @@ import { User } from "../entity/user.entity";
 import { Settings } from "../entity/settings.entity";
 import { UserDevices } from "../entity/userDevices.entity";
 import { Notifications } from "../entity/notifications.entity";
+import { NotificationsAndroid } from "../entity/notificationsAndroid.entity";
+import { NotificationsHarmony } from "../entity/notificationsHarmony.entity";
 import { DBLogger } from "../logger/dbLogger";
 
 export const AppDataSource = new DataSource({
@@ -30,6 +32,8 @@ export const AppDataSource = new DataSource({
     UserDevices,
     Settings,
     Notifications,
+    NotificationsAndroid,
+    NotificationsHarmony,
   ],
   migrations: [],
   subscribers: [],

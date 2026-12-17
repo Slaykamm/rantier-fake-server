@@ -2,6 +2,9 @@ export enum ESettingsServiceNames {
   EMAIL_SERVICE = "emailService",
   TELEGRAMM_SERVICE = "telegrammService",
   NOTIFICATION_SERVICE = "notificationService",
+  // NOTIFICATION_GOOGLE_SERVICE = "notificationGoogleService",
+  // NOTIFICATION_HARMONY_SERVICE = "notificationHarmonyService",
+  // NOTIFICATION_IOS_SERVICE = "notificationIosService",
 
   IS_CONTRACT_EXPIRED = "isContractExpired",
   CONTRACT_EXPIRED_DAYS = "contractExpiredDays",

@@ -5,3 +5,5 @@ firebase-adminsdk.json
 /dist/
 /logs/
 rantier.sqlite
+rustore_firebase-adminsdk.json
+pm_firebase-adminsdk.json
